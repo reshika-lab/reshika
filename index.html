@@ -2,117 +2,135 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
 <title>Решика — Универсальный решатель задач</title>
+<meta name="description" content="Решика — онлайн-решатель задач по алгебре, матанализу, логике, комбинаторике и по фото с пошаговым объяснением."/>
+<script src="https://jsdelivr.net"></script>
 <style>
 :root{
   --bg:#090a0f;--panel:#11131a;--panel2:#161922;--border:#1e2230;
-  --indigo:#6366f1;--indigo-dim:rgba(99,102,241,.15);
+  --indigo:#6366f1;--indigo-dim:rgba(99,102,241,.16);
   --emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;
   --text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;
   --mono:ui-monospace,'Cascadia Code','SF Mono',Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
-button,input,textarea,select{font:inherit;color:inherit}
-::selection{background:var(--indigo);color:#fff}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
 
-/* Layout */
-.app{display:grid;grid-template-columns:240px 1fr 300px;grid-template-rows:56px 1fr;height:100vh;overflow:hidden}
-@media(max-width:1100px){.app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr auto}.sidebar,.history{display:none}.sidebar.open,.history.open{display:block;position:fixed;inset:56px 0 0;z-index:50;overflow-y:auto}}
-.header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--panel)}
-.logo{font-weight:700;letter-spacing:.12em;font-size:13px;color:var(--indigo)}
-.logo span{color:var(--muted);font-weight:400}
+.app{display:grid;grid-template-columns:250px 1fr 280px;grid-template-rows:56px 1fr;height:100vh;overflow:hidden}
+.header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel);z-index:60}
+.logo{font-weight:700;letter-spacing:.08em;font-size:15px;color:var(--indigo);display:flex;align-items:center;gap:8px}
+.logo span{color:var(--muted);font-weight:400;font-size:13px}
 .header-actions{margin-left:auto;display:flex;gap:8px}
-.icon-btn{background:transparent;border:1px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
-.icon-btn:hover{border-color:var(--indigo);color:var(--text)}
+.icon-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);min-width:38px;height:38px;padding:0 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;transition:.2s}
+.icon-btn:hover{border-color:var(--indigo)}
 
-.sidebar{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:16px}
-.sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:16px 0 8px}
-.sidebar h3:first-child{margin-top:0}
-.ex-btn{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s;margin-bottom:2px}
+.sidebar,.history{background:var(--panel);overflow-y:auto;padding:16px}
+.sidebar{border-right:1px solid var(--border)}
+.history{border-left:1px solid var(--border)}
+.sidebar h3,.history h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:16px 0 8px}
+.sidebar h3:first-child,.history h3:first-child{margin-top:0}
+.ex-btn{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--muted);padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s;margin-bottom:2px}
 .ex-btn:hover{background:var(--indigo-dim);color:var(--text)}
 
 .main{display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.input-zone{padding:16px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
-.input-row{display:flex;gap:10px}
-#query{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);outline:none;resize:none;min-height:48px;max-height:120px;font-family:var(--mono);font-size:14px;transition:border-color .2s}
+.input-zone{padding:14px 16px;border-bottom:1px solid var(--border);background:var(--panel);transition:.2s}
+.input-zone.dragover{background:var(--indigo-dim);border-color:var(--indigo)}
+.input-row{display:flex;gap:8px;align-items:stretch}
+#query{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);outline:none;resize:none;min-height:46px;max-height:130px;font-family:var(--mono);font-size:14px}
 #query:focus{border-color:var(--indigo)}
-.solve-btn{background:var(--indigo);border:none;color:#fff;padding:0 24px;border-radius:10px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
-.solve-btn:hover{filter:brightness(1.15)}
-.solve-btn:disabled{opacity:.5;cursor:not-allowed}
-.symbols{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
-.sym{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:13px;transition:.15s}
+.photo-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:0 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500;white-space:nowrap;transition:.2s}
+.photo-btn:hover{border-color:var(--indigo)}
+.solve-btn{background:var(--indigo);border:none;color:#fff;padding:0 22px;border-radius:10px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s}
+.solve-btn:hover{filter:brightness(1.12)}
+
+.photo-box{display:none;margin-top:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;align-items:center;gap:12px}
+.photo-box.active{display:flex}
+.photo-box img{height:68px;width:68px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
+.ocr-status{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
+.ocr-bar{height:5px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:6px}
+.ocr-fill{height:100%;width:0%;background:var(--emerald);transition:width .2s}
+
+.symbols{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.sym{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:7px;cursor:pointer;font-family:var(--mono);font-size:13px}
 .sym:hover{border-color:var(--indigo);color:var(--text)}
-.type-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--dim)}
-.type-badge b{color:var(--indigo);font-weight:600}
+.type-badge{margin-top:8px;font-size:12px;color:var(--dim)}
+.type-badge b{color:var(--indigo)}
 
-.workspace{flex:1;overflow-y:auto;padding:20px}
-.placeholder{color:var(--dim);text-align:center;padding:60px 20px;font-size:15px}
-.placeholder code{background:var(--panel2);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:13px}
+.workspace{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.placeholder{color:var(--dim);text-align:center;padding:44px 16px;font-size:14px}
+.placeholder code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-family:var(--mono);font-size:12.5px}
 
-/* Solution cards */
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;overflow:hidden;animation:fadeUp .35s ease}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer}
-.card-head h2{font-size:15px;font-weight:600;flex:1}
-.badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;overflow:hidden;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.card-head h2{font-size:14.5px;font-weight:600;flex:1;word-break:break-word}
+.badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600;text-transform:uppercase;flex-shrink:0}
 .badge-alg{background:rgba(99,102,241,.2);color:#a5b4fc}
 .badge-calc{background:rgba(16,185,129,.15);color:#6ee7b7}
 .badge-logic{background:rgba(245,158,11,.15);color:#fcd34d}
 .badge-comb{background:rgba(244,63,94,.15);color:#fda4af}
 .badge-text{background:rgba(56,189,248,.15);color:#7dd3fc}
 .badge-strat{background:rgba(168,85,247,.15);color:#d8b4fe}
-.card-body{padding:16px 18px}
-.step{padding:12px 0;border-bottom:1px solid var(--border)}
+.card-body{padding:14px 16px}
+.step{padding:10px 0;border-bottom:1px solid var(--border)}
 .step:last-child{border-bottom:none}
-.step-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--indigo-dim);color:var(--indigo);font-size:12px;font-weight:700;margin-right:10px}
-.step-title{font-weight:600;margin-bottom:6px}
-.step-content{color:var(--muted);padding-left:34px;font-size:13.5px}
-.step-content code,.formula{font-family:var(--mono);background:var(--panel2);padding:2px 6px;border-radius:4px;color:#c7d2fe}
-.step-content pre{background:var(--panel2);padding:12px;border-radius:8px;overflow-x:auto;margin:8px 0;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#e2e8f0}
-.result-box{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:10px;padding:14px 16px;margin-top:12px;font-family:var(--mono);font-size:15px;color:var(--emerald)}
-.err-box{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);border-radius:10px;padding:14px 16px;color:#fda4af}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--indigo-dim);color:var(--indigo);font-size:11.5px;font-weight:700;margin-right:8px}
+.step-title{font-weight:600;margin-bottom:4px;font-size:13.5px}
+.step-content{color:var(--muted);padding-left:30px;font-size:13px;overflow-x:auto}
+.step-content code{font-family:var(--mono);background:var(--panel2);padding:2px 6px;border-radius:4px;color:#c7d2fe}
+.step-content pre{background:var(--panel2);padding:10px;border-radius:8px;overflow-x:auto;margin:6px 0;font-family:var(--mono);font-size:12px;color:#e2e8f0}
+.result-box{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:10px;padding:12px 14px;margin-top:10px;font-family:var(--mono);font-size:14.5px;color:var(--emerald);word-break:break-word}
+.err-box{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:10px;padding:12px 14px;color:#fda4af}
 
-/* Truth table */
-table.tt{border-collapse:collapse;width:100%;margin:10px 0;font-family:var(--mono);font-size:13px}
-table.tt th,table.tt td{border:1px solid var(--border);padding:6px 12px;text-align:center}
-table.tt th{background:var(--panel2);color:var(--muted);font-weight:600}
+table.tt{border-collapse:collapse;width:100%;margin:8px 0;font-family:var(--mono);font-size:12.5px}
+table.tt th,table.tt td{border:1px solid var(--border);padding:6px 8px;text-align:center}
+table.tt th{background:var(--panel2);color:var(--muted)}
 table.tt td.t{color:var(--emerald)}table.tt td.f{color:var(--rose)}
 
-/* Canvas */
-.plot-wrap{position:relative;background:var(--panel2);border-radius:10px;overflow:hidden;margin:12px 0;border:1px solid var(--border)}
-#plot{display:block;width:100%;height:320px;cursor:grab}
-#plot:active{cursor:grabbing}
-.plot-info{position:absolute;top:8px;right:10px;font-size:11px;color:var(--dim);font-family:var(--mono);background:rgba(9,10,15,.7);padding:4px 8px;border-radius:6px}
+.plot-wrap{position:relative;background:var(--panel2);border-radius:10px;overflow:hidden;margin:10px 0;border:1px solid var(--border)}
+#plot{display:block;width:100%;height:280px;touch-action:none}
+.plot-info{position:absolute;top:8px;right:8px;font-size:11px;color:var(--dim);font-family:var(--mono);background:rgba(9,10,15,.8);padding:3px 7px;border-radius:6px}
 
-/* History */
-.history{background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;padding:16px}
-.history h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
-.hist-item{padding:10px;border-radius:8px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;transition:.15s}
+.hist-item{padding:10px;border-radius:8px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
 .hist-item:hover{background:var(--panel2);border-color:var(--border)}
-.hist-item .q{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item .q{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist-item .t{font-size:11px;color:var(--dim);margin-top:2px}
-.copy-btn{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;margin-top:10px;transition:.15s}
-.copy-btn:hover{border-color:var(--indigo);color:var(--text)}
-
-/* Tree */
-.tree-node{margin:6px 0 6px 16px;padding:8px 12px;border-left:2px solid var(--indigo);background:var(--panel2);border-radius:0 8px 8px 0}
+.copy-btn{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px;margin-top:10px}
+.tree-node{margin:6px 0 6px 14px;padding:8px 12px;border-left:2px solid var(--indigo);background:var(--panel2);border-radius:0 8px 8px 0}
 .tree-node.root{margin-left:0;border-left-color:var(--emerald)}
-.tree-label{font-weight:600;font-size:13px}
-.tree-meta{font-size:12px;color:var(--dim);margin-top:2px}
+.drawer-bg{display:none;position:fixed;inset:56px 0 0;background:rgba(0,0,0,.65);z-index:45}
+.drawer-bg.open{display:block}
+
+/* Мобильная адаптация */
+@media(max-width:960px){
+  .app{grid-template-columns:1fr;grid-template-rows:56px 1fr}
+  .sidebar,.history{display:none;position:fixed;top:56px;bottom:0;width:min(310px,86vw);z-index:50;box-shadow:0 10px 40px rgba(0,0,0,.8)}
+  .sidebar{left:0}.history{right:0;left:auto}
+  .sidebar.open,.history.open{display:block}
+  .logo span{display:none}
+  .input-row{flex-wrap:wrap}
+  #query{width:100%;flex:1 1 100%;font-size:16px}
+  .photo-btn,.solve-btn{flex:1;height:44px;justify-content:center}
+  .symbols{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .sym{flex-shrink:0;padding:7px 12px}
+  .step-content{padding-left:0;margin-top:6px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="header">
-    <div class="logo">OMNISOLVE <span>// Универсальный решатель</span></div>
+    <div class="logo">РЕШИКА <span>// Решатель задач</span></div>
     <div class="header-actions">
-      <button class="icon-btn" id="btnSidebar" title="Примеры">☰</button>
+      <button class="icon-btn" id="btnSidebar" title="Примеры">☰ Примеры</button>
       <button class="icon-btn" id="btnHist" title="История">◷</button>
     </div>
   </header>
+
+  <div class="drawer-bg" id="drawerBg"></div>
 
   <aside class="sidebar" id="sidebar">
     <h3>Алгебра</h3>
@@ -122,10 +140,10 @@ table.tt td.t{color:var(--emerald)}table.tt td.f{color:var(--rose)}
     <button class="ex-btn" data-q="Гаусс: 2 1 1 5; 4 -6 0 -2; -2 7 2 9">Метод Гаусса 3×3</button>
     <h3>Матанализ</h3>
     <button class="ex-btn" data-q="производная x^3 - 3*x + 1">Производная</button>
-    <button class="ex-btn" data-q="производная sin(x)*cos(x)">Производная произведения</button>
+    <button class="ex-btn" data-q="производная sin(x)*cos(x)">Произведение функций</button>
     <button class="ex-btn" data-q="интеграл x^2 от 0 до 3">Интеграл Симпсона</button>
     <button class="ex-btn" data-q="корень x^3 - x - 2 = 0">Корень Ньютона</button>
-    <button class="ex-btn" data-q="график x^3 - 3*x + 1">График + экстремумы</button>
+    <button class="ex-btn" data-q="график x^3 - 3*x + 1">График и экстремумы</button>
     <h3>Логика</h3>
     <button class="ex-btn" data-q="таблица (A -> B) & (!B -> !A)">Таблица истинности</button>
     <button class="ex-btn" data-q="таблица A & B | !C">Три переменные</button>
@@ -133,19 +151,29 @@ table.tt td.t{color:var(--emerald)}table.tt td.f{color:var(--rose)}
     <button class="ex-btn" data-q="сочетания C(10,3)">Сочетания C(10,3)</button>
     <button class="ex-btn" data-q="перестановки P(7)">Перестановки P(7)</button>
     <button class="ex-btn" data-q="Бернулли n=10 p=0.3 k=4">Формула Бернулли</button>
-    <h3>Текстовые</h3>
+    <h3>Текстовые задачи</h3>
     <button class="ex-btn" data-q="Два поезда вышли навстречу из городов, расстояние 600 км. Скорости 80 и 70 км/ч. Когда встретятся?">Поезда навстречу</button>
     <button class="ex-btn" data-q="Рабочий делает работу за 12 дней, второй за 18. За сколько сделают вместе?">Совместная работа</button>
     <button class="ex-btn" data-q="Товар стоил 2000 руб, подорожал на 15%. Новая цена?">Проценты</button>
     <h3>Стратегия</h3>
-    <button class="ex-btn" data-q="Как выбрать ноутбук для учёбы: бюджет 50-80 тыс, нужен хороший экран и батарея">Декомпозиция задачи</button>
+    <button class="ex-btn" data-q="Как выбрать ноутбук для учёбы: бюджет 50-80 тыс, нужен экран и батарея">Декомпозиция</button>
   </aside>
 
   <main class="main">
-    <div class="input-zone">
+    <div class="input-zone" id="inputZone">
       <div class="input-row">
-        <textarea id="query" rows="1" placeholder="Введите задачу…  (Ctrl+Enter — решить)"></textarea>
-        <button class="solve-btn" id="solveBtn">Решить</button>
+        <textarea id="query" rows="1" placeholder="Введите задачу или загрузите фото…"></textarea>
+        <input type="file" id="photoInput" accept="image/*" hidden/>
+        <button class="photo-btn" id="photoBtn" type="button">📷 Фото</button>
+        <button class="solve-btn" id="solveBtn" type="button">Решить</button>
+      </div>
+      <div class="photo-box" id="photoBox">
+        <img id="photoPreview" src="" alt="Фото задачи"/>
+        <div class="ocr-status">
+          <div id="ocrText">Подготовка...</div>
+          <div class="ocr-bar"><div class="ocr-fill" id="ocrFill"></div></div>
+        </div>
+        <button class="icon-btn" id="photoClose" type="button">✕</button>
       </div>
       <div class="symbols">
         <button class="sym" data-s="^">xⁿ</button>
@@ -161,1143 +189,220 @@ table.tt td.t{color:var(--emerald)}table.tt td.f{color:var(--rose)}
         <button class="sym" data-s="->">→</button>
         <button class="sym" data-s="<->">↔</button>
       </div>
-      <div class="type-badge">Тип: <b id="detectedType">—</b></div>
+      <div class="type-badge">Тип задачи: <b id="detectedType">—</b></div>
     </div>
     <div class="workspace" id="workspace">
       <div class="placeholder">
-        Введите задачу или выберите пример слева.<br><br>
-        Поддерживается: уравнения, производные, интегралы, таблицы истинности,<br>
-        комбинаторика, текстовые задачи, построение графиков, декомпозиция.<br><br>
+        Введите условие, вставьте скриншот или нажмите <b>«📷 Фото»</b>.<br><br>
         <code>производная sin(x)*x^2</code> · <code>таблица A -> B</code> · <code>график x^3-3*x</code>
       </div>
     </div>
   </main>
 
   <aside class="history" id="history">
-    <h3>История</h3>
+    <h3>История решений</h3>
     <div id="histList"></div>
   </aside>
 </div>
-
 <script>
 (() => {
 "use strict";
-
-/* ================================================================
-   OMNISOLVE — Универсальный решатель
-   Lexer · Parser (Shunting-yard + AST) · Symbolic Diff · Logic · Plot
-   ================================================================ */
-
 const $ = id => document.getElementById(id);
-const workspace = $("workspace");
-const queryEl = $("query");
+const workspace = $("workspace"), queryEl = $("query");
+const esc = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+const fact = n => { n = Math.round(n); if (n < 0) throw new Error("Факториал < 0"); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+const comb = (n, k) => { n = Math.round(n); k = Math.round(k); if (k < 0 || k > n) return 0; if (k > n - k) k = n - k; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); };
 
-/* ---------- Utilities ---------- */
-const factorial = n => { n = Math.round(n); if (n < 0) throw new Error("Факториал отрицательного"); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
-const C = (n, k) => { n = Math.round(n); k = Math.round(k); if (k < 0 || k > n) return 0; if (k > n - k) k = n - k; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); };
-const P = n => factorial(n);
-const A = (n, k) => { n = Math.round(n); k = Math.round(k); let r = 1; for (let i = 0; i < k; i++) r *= (n - i); return r; };
+/* Лексер и парсер AST */
+const FUNCS = new Set(["sin","cos","tan","log","ln","sqrt","abs","exp"]);
+const CONSTS = { pi: Math.PI, e: Math.E };
+const PREC = { "!": 5, "^": 4, "*": 3, "/": 3, "+": 2, "-": 2, "&": 1, "|": 1, "->": 0, "<->": 0 };
 
-function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
-
-/* ================================================================
-   LEXER
-   ================================================================ */
-const TOKEN = { NUM: "NUM", ID: "ID", OP: "OP", LP: "LP", RP: "RP", COMMA: "COMMA", EQ: "EQ", EOF: "EOF" };
-
-function tokenize(input) {
-  const tokens = [];
-  let i = 0;
-  const s = input.replace(/π/g, "pi").replace(/√/g, "sqrt");
+function parse(expr) {
+  const s = expr.replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  const toks = []; let i = 0;
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) { i++; continue; }
-    if (/[0-9.]/.test(c)) {
-      let num = "";
-      while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
-      tokens.push({ type: TOKEN.NUM, value: parseFloat(num) });
-      continue;
-    }
-    if (/[a-zA-Zа-яА-Я_]/.test(c)) {
-      let id = "";
-      while (i < s.length && /[a-zA-Zа-яА-Я0-9_]/.test(s[i])) id += s[i++];
-      tokens.push({ type: TOKEN.ID, value: id.toLowerCase() });
-      continue;
-    }
-    if (c === "(") { tokens.push({ type: TOKEN.LP, value: "(" }); i++; continue; }
-    if (c === ")") { tokens.push({ type: TOKEN.RP, value: ")" }); i++; continue; }
-    if (c === ",") { tokens.push({ type: TOKEN.COMMA, value: "," }); i++; continue; }
-    if (c === "=") { tokens.push({ type: TOKEN.EQ, value: "=" }); i++; continue; }
-    // multi-char ops
-    if (s.slice(i, i + 3) === "<->") { tokens.push({ type: TOKEN.OP, value: "<->" }); i += 3; continue; }
-    if (s.slice(i, i + 2) === "->") { tokens.push({ type: TOKEN.OP, value: "->" }); i += 2; continue; }
-    if (s.slice(i, i + 2) === "**") { tokens.push({ type: TOKEN.OP, value: "^" }); i += 2; continue; }
-    if ("+-*/^&|!<>".includes(c)) { tokens.push({ type: TOKEN.OP, value: c }); i++; continue; }
-    throw new Error(`Неизвестный символ: «${c}»`);
+    if (/[0-9.]/.test(c)) { let n = ""; while (i < s.length && /[0-9.]/.test(s[i])) n += s[i++]; toks.push({ t: "N", v: parseFloat(n) }); continue; }
+    if (/[a-zA-Zа-яА-Я_]/.test(c)) { let id = ""; while (i < s.length && /[a-zA-Zа-яА-Я0-9_]/.test(s[i])) id += s[i++]; toks.push({ t: "I", v: id.toLowerCase() }); continue; }
+    if (c === "(" || c === ")") { toks.push({ t: c }); i++; continue; }
+    if (s.slice(i, i + 3) === "<->") { toks.push({ t: "O", v: "<->" }); i += 3; continue; }
+    if (s.slice(i, i + 2) === "->") { toks.push({ t: "O", v: "->" }); i += 2; continue; }
+    if ("+-*/^&|!".includes(c)) { toks.push({ t: "O", v: c }); i++; continue; }
+    throw new Error(`Неизвестный символ: ${c}`);
   }
-  tokens.push({ type: TOKEN.EOF });
-  return tokens;
-}
-
-/* ================================================================
-   PARSER — Shunting-yard → AST
-   ================================================================ */
-const PREC = { "!": 5, "^": 4, "*": 3, "/": 3, "+": 2, "-": 2, "&": 1, "|": 1, "->": 0, "<->": 0 };
-const RIGHT_ASSOC = new Set(["^", "!"]);
-const FUNCS = new Set(["sin", "cos", "tan", "log", "ln", "sqrt", "abs", "exp"]);
-const CONSTS = { pi: Math.PI, e: Math.E };
-
-function toRPN(tokens) {
-  const output = [], stack = [];
-  let prevWasOp = true;
-  for (const t of tokens) {
-    if (t.type === TOKEN.EOF) break;
-    if (t.type === TOKEN.NUM || (t.type === TOKEN.ID && CONSTS[t.value] !== undefined && !FUNCS.has(t.value))) {
-      output.push(t);
-      prevWasOp = false;
-    } else if (t.type === TOKEN.ID && FUNCS.has(t.value)) {
-      stack.push(t);
-      prevWasOp = true;
-    } else if (t.type === TOKEN.ID) {
-      output.push(t);
-      prevWasOp = false;
-    } else if (t.type === TOKEN.OP) {
-      let op = t.value;
-      // unary minus
-      if (op === "-" && prevWasOp) { output.push({ type: TOKEN.NUM, value: 0 }); }
-      if (op === "!") { /* unary */ }
-      while (stack.length) {
-        const top = stack[stack.length - 1];
-        if (top.type !== TOKEN.OP) break;
-        const pTop = PREC[top.value] ?? -1, pCur = PREC[op] ?? -1;
-        if (pTop > pCur || (pTop === pCur && !RIGHT_ASSOC.has(op))) stack.pop(), output.push(top);
+  const out = [], st = []; let prevOp = true;
+  for (const tk of toks) {
+    if (tk.t === "N") { out.push(tk); prevOp = false; }
+    else if (tk.t === "I" && FUNCS.has(tk.v)) { st.push(tk); prevOp = true; }
+    else if (tk.t === "I") { out.push(tk); prevOp = false; }
+    else if (tk.t === "O") {
+      if (tk.v === "-" && prevOp) out.push({ t: "N", v: 0 });
+      while (st.length && st[st.length - 1].t === "O") {
+        const top = st[st.length - 1].v;
+        if (PREC[top] > PREC[tk.v] || (PREC[top] === PREC[tk.v] && tk.v !== "^" && tk.v !== "!")) out.push(st.pop());
         else break;
       }
-      stack.push(t);
-      prevWasOp = true;
-    } else if (t.type === TOKEN.LP) {
-      stack.push(t);
-      prevWasOp = true;
-    } else if (t.type === TOKEN.RP) {
-      while (stack.length && stack[stack.length - 1].type !== TOKEN.LP) output.push(stack.pop());
-      if (!stack.length) throw new Error("Лишняя закрывающая скобка");
-      stack.pop();
-      if (stack.length && stack[stack.length - 1].type === TOKEN.ID && FUNCS.has(stack[stack.length - 1].value)) {
-        output.push(stack.pop());
-      }
-      prevWasOp = false;
-    } else if (t.type === TOKEN.COMMA) {
-      while (stack.length && stack[stack.length - 1].type !== TOKEN.LP) output.push(stack.pop());
-      prevWasOp = true;
+      st.push(tk); prevOp = true;
+    } else if (tk.t === "(") { st.push(tk); prevOp = true; }
+    else if (tk.t === ")") {
+      while (st.length && st[st.length - 1].t !== "(") out.push(st.pop());
+      if (!st.length) throw new Error("Ошибка в скобках");
+      st.pop();
+      if (st.length && st[st.length - 1].t === "I") out.push(st.pop());
+      prevOp = false;
     }
   }
-  while (stack.length) {
-    const t = stack.pop();
-    if (t.type === TOKEN.LP) throw new Error("Лишняя открывающая скобка");
-    output.push(t);
+  while (st.length) { const x = st.pop(); if (x.t === "(") throw new Error("Незакрытая скобка"); out.push(x); }
+  const ast = [];
+  for (const tk of out) {
+    if (tk.t === "N") ast.push({ k: "num", v: tk.v });
+    else if (tk.t === "I" && CONSTS[tk.v] !== undefined) ast.push({ k: "num", v: CONSTS[tk.v], n: tk.v });
+    else if (tk.t === "I") ast.push({ k: "fn", n: tk.v, a: ast.pop() });
+    else if (tk.v === "!") ast.push({ k: "un", a: ast.pop() });
+    else { const r = ast.pop(), l = ast.pop(); ast.push({ k: "bin", op: tk.v, l, r }); }
   }
-  return output;
+  if (ast.length !== 1) throw new Error("Проверьте запись формулы");
+  return ast[0];
 }
 
-function rpnToAST(rpn) {
-  const stack = [];
-  for (const t of rpn) {
-    if (t.type === TOKEN.NUM) stack.push({ kind: "num", value: t.value });
-    else if (t.type === TOKEN.ID && CONSTS[t.value] !== undefined) stack.push({ kind: "num", value: CONSTS[t.value], name: t.value });
-    else if (t.type === TOKEN.ID && FUNCS.has(t.value)) {
-      if (!stack.length) throw new Error(`Недостаточно аргументов для ${t.value}`);
-      const arg = stack.pop();
-      stack.push({ kind: "func", name: t.value, arg });
-    } else if (t.type === TOKEN.ID) {
-      stack.push({ kind: "var", name: t.value });
-    } else if (t.type === TOKEN.OP) {
-      if (t.value === "!") {
-        if (!stack.length) throw new Error("Недостаточно операндов для ¬");
-        stack.push({ kind: "unary", op: "!", arg: stack.pop() });
-      } else {
-        if (stack.length < 2) throw new Error(`Недостаточно операндов для ${t.value}`);
-        const right = stack.pop(), left = stack.pop();
-        stack.push({ kind: "bin", op: t.value, left, right });
-      }
-    }
+function evalAST(n, env = {}) {
+  if (n.k === "num") return n.v;
+  if (n.k === "fn") {
+    if (!FUNCS.has(n.n)) return env[n.n] ?? 0;
+    const v = evalAST(n.a, env);
+    return ({ sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp })[n.n](v);
   }
-  if (stack.length !== 1) throw new Error("Некорректное выражение");
-  return stack[0];
+  if (n.k === "un") return evalAST(n.a, env) ? 0 : 1;
+  const l = evalAST(n.l, env), r = evalAST(n.r, env);
+  return ({ "+": l + r, "-": l - r, "*": l * r, "/": l / r, "^": Math.pow(l, r), "&": (l && r) ? 1 : 0, "|": (l || r) ? 1 : 0, "->": (!l || r) ? 1 : 0, "<->": (l === r) ? 1 : 0 })[n.op];
 }
 
-function parse(expr) {
-  return rpnToAST(toRPN(tokenize(expr)));
+function strAST(n) {
+  if (!n) return "";
+  if (n.k === "num") return n.n || String(Number.isInteger(n.v) ? n.v : +n.v.toFixed(4));
+  if (n.k === "fn") return FUNCS.has(n.n) ? `${n.n}(${strAST(n.a)})` : n.n;
+  if (n.k === "un") return `¬(${strAST(n.a)})`;
+  return `(${strAST(n.l)} ${n.op} ${strAST(n.r)})`;
 }
 
-/* ---------- AST helpers ---------- */
-function astToString(node) {
-  if (!node) return "?";
-  switch (node.kind) {
-    case "num": return node.name || (Number.isInteger(node.value) ? String(node.value) : node.value.toFixed(6).replace(/\.?0+$/, ""));
-    case "var": return node.name;
-    case "func": return `${node.name}(${astToString(node.arg)})`;
-    case "unary": return `¬(${astToString(node.arg)})`;
-    case "bin": {
-      const opMap = { "*": "·", "/": "/", "+": "+", "-": "−", "^": "^", "&": "∧", "|": "∨", "->": "→", "<->": "↔" };
-      return `(${astToString(node.left)} ${opMap[node.op] || node.op} ${astToString(node.right)})`;
-    }
+function diff(n, v = "x") {
+  if (n.k === "num") return { k: "num", v: 0 };
+  if (n.k === "fn" && !FUNCS.has(n.n)) return { k: "num", v: n.n === v ? 1 : 0 };
+  if (n.k === "fn") {
+    const u = n.a, du = diff(u, v);
+    const map = { sin: { k: "fn", n: "cos", a: u }, cos: { k: "bin", op: "*", l: { k: "num", v: -1 }, r: { k: "fn", n: "sin", a: u } }, ln: { k: "bin", op: "/", l: { k: "num", v: 1 }, r: u }, exp: { k: "fn", n: "exp", a: u } };
+    return { k: "bin", op: "*", l: map[n.n] || { k: "num", v: 1 }, r: du };
   }
+  const { op, l: u, r: w } = n, du = diff(u, v), dw = diff(w, v);
+  if (op === "+" || op === "-") return { k: "bin", op, l: du, r: dw };
+  if (op === "*") return { k: "bin", op: "+", l: { k: "bin", op: "*", l: du, r: w }, r: { k: "bin", op: "*", l: u, r: dw } };
+  if (op === "^" && w.k === "num") return { k: "bin", op: "*", l: { k: "bin", op: "*", l: w, r: { k: "bin", op: "^", l: u, r: { k: "num", v: w.v - 1 } } }, r: du };
+  return { k: "num", v: 0 };
 }
 
-function evalAST(node, env = {}) {
-  switch (node.kind) {
-    case "num": return node.value;
-    case "var": {
-      if (env[node.name] !== undefined) return env[node.name];
-      throw new Error(`Неопределённая переменная: ${node.name}`);
-    }
-    case "func": {
-      const v = evalAST(node.arg, env);
-      switch (node.name) {
-        case "sin": return Math.sin(v);
-        case "cos": return Math.cos(v);
-        case "tan": return Math.tan(v);
-        case "log": return Math.log10(v);
-        case "ln": return Math.log(v);
-        case "sqrt": return Math.sqrt(v);
-        case "abs": return Math.abs(v);
-        case "exp": return Math.exp(v);
-      }
-    }
-    case "unary": return evalAST(node.arg, env) ? 0 : 1; // logical not for 0/1
-    case "bin": {
-      const l = evalAST(node.left, env), r = evalAST(node.right, env);
-      switch (node.op) {
-        case "+": return l + r;
-        case "-": return l - r;
-        case "*": return l * r;
-        case "/": return l / r;
-        case "^": return Math.pow(l, r);
-        case "&": return (l && r) ? 1 : 0;
-        case "|": return (l || r) ? 1 : 0;
-        case "->": return (!l || r) ? 1 : 0;
-        case "<->": return (l === r) ? 1 : 0;
-      }
-    }
-  }
-}
+/* Распознавание фото (OCR) */
+const photoBtn = $("photoBtn"), photoInput = $("photoInput"), photoBox = $("photoBox");
+const photoPreview = $("photoPreview"), ocrText = $("ocrText"), ocrFill = $("ocrFill"), inputZone = $("inputZone");
 
-/* ---------- Symbolic Differentiation ---------- */
-function differentiate(node, variable = "x") {
-  switch (node.kind) {
-    case "num": return { kind: "num", value: 0 };
-    case "var": return { kind: "num", value: node.name === variable ? 1 : 0 };
-    case "func": {
-      const u = node.arg;
-      const du = differentiate(u, variable);
-      let outer;
-      switch (node.name) {
-        case "sin": outer = { kind: "func", name: "cos", arg: u }; break;
-        case "cos": outer = { kind: "bin", op: "*", left: { kind: "num", value: -1 }, right: { kind: "func", name: "sin", arg: u } }; break;
-        case "tan": outer = { kind: "bin", op: "^", left: { kind: "func", name: "cos", arg: u }, right: { kind: "num", value: -2 } }; break; // sec^2 approx
-        case "ln": case "log": outer = { kind: "bin", op: "/", left: { kind: "num", value: 1 }, right: u }; break;
-        case "sqrt": outer = { kind: "bin", op: "/", left: { kind: "num", value: 1 }, right: { kind: "bin", op: "*", left: { kind: "num", value: 2 }, right: { kind: "func", name: "sqrt", arg: u } } }; break;
-        case "exp": outer = { kind: "func", name: "exp", arg: u }; break;
-        case "abs": outer = { kind: "bin", op: "/", left: u, right: { kind: "func", name: "abs", arg: u } }; break;
-        default: outer = { kind: "num", value: 0 };
-      }
-      return simplify({ kind: "bin", op: "*", left: outer, right: du });
-    }
-    case "bin": {
-      const { op, left: u, right: v } = node;
-      const du = differentiate(u, variable);
-      const dv = differentiate(v, variable);
-      if (op === "+") return simplify({ kind: "bin", op: "+", left: du, right: dv });
-      if (op === "-") return simplify({ kind: "bin", op: "-", left: du, right: dv });
-      if (op === "*") {
-        // product rule
-        return simplify({
-          kind: "bin", op: "+",
-          left: { kind: "bin", op: "*", left: du, right: v },
-          right: { kind: "bin", op: "*", left: u, right: dv }
-        });
-      }
-      if (op === "/") {
-        // quotient rule
-        return simplify({
-          kind: "bin", op: "/",
-          left: {
-            kind: "bin", op: "-",
-            left: { kind: "bin", op: "*", left: du, right: v },
-            right: { kind: "bin", op: "*", left: u, right: dv }
-          },
-          right: { kind: "bin", op: "^", left: v, right: { kind: "num", value: 2 } }
-        });
-      }
-      if (op === "^") {
-        // d/dx [u^v] ≈ v*u^(v-1)*du  (when v constant) or general
-        if (v.kind === "num") {
-          return simplify({
-            kind: "bin", op: "*",
-            left: {
-              kind: "bin", op: "*",
-              left: v,
-              right: { kind: "bin", op: "^", left: u, right: { kind: "num", value: v.value - 1 } }
-            },
-            right: du
-          });
+photoBtn.onclick = () => photoInput.click();
+$("photoClose").onclick = () => { photoBox.classList.remove("active"); photoInput.value = ""; };
+
+async function readImage(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  photoPreview.src = URL.createObjectURL(file);
+  photoBox.classList.add("active");
+  ocrText.textContent = "Инициализация OCR (рус/англ)...";
+  ocrFill.style.width = "15%";
+  try {
+    if (typeof Tesseract === "undefined") throw new Error("Библиотека OCR ещё загружается");
+    const res = await Tesseract.recognize(file, "rus+eng", {
+      logger: m => {
+        if (m.status === "recognizing text") {
+          const p = Math.round(m.progress * 100);
+          ocrText.textContent = `Распознавание текста: ${p}%`;
+          ocrFill.style.width = `${p}%`;
         }
-        // general: u^v * (v' * ln u + v * u'/u)
-        return simplify({
-          kind: "bin", op: "*",
-          left: node,
-          right: {
-            kind: "bin", op: "+",
-            left: { kind: "bin", op: "*", left: dv, right: { kind: "func", name: "ln", arg: u } },
-            right: { kind: "bin", op: "*", left: v, right: { kind: "bin", op: "/", left: du, right: u } }
-          }
-        });
       }
-    }
-    default: return { kind: "num", value: 0 };
-  }
-}
-
-function simplify(node) {
-  if (!node) return node;
-  if (node.kind === "bin") {
-    node.left = simplify(node.left);
-    node.right = simplify(node.right);
-    const l = node.left, r = node.right;
-    // constant folding
-    if (l.kind === "num" && r.kind === "num") {
-      try { return { kind: "num", value: evalAST(node) }; } catch (_) {}
-    }
-    if (node.op === "+") {
-      if (l.kind === "num" && l.value === 0) return r;
-      if (r.kind === "num" && r.value === 0) return l;
-    }
-    if (node.op === "-") {
-      if (r.kind === "num" && r.value === 0) return l;
-    }
-    if (node.op === "*") {
-      if ((l.kind === "num" && l.value === 0) || (r.kind === "num" && r.value === 0)) return { kind: "num", value: 0 };
-      if (l.kind === "num" && l.value === 1) return r;
-      if (r.kind === "num" && r.value === 1) return l;
-    }
-    if (node.op === "^") {
-      if (r.kind === "num" && r.value === 0) return { kind: "num", value: 1 };
-      if (r.kind === "num" && r.value === 1) return l;
-      if (l.kind === "num" && l.value === 1) return { kind: "num", value: 1 };
-    }
-  }
-  if (node.kind === "func") node.arg = simplify(node.arg);
-  if (node.kind === "unary") node.arg = simplify(node.arg);
-  return node;
-}
-
-/* ---------- Numerical methods ---------- */
-function simpson(f, a, b, n = 200) {
-  if (n % 2) n++;
-  const h = (b - a) / n;
-  let sum = f(a) + f(b);
-  for (let i = 1; i < n; i++) {
-    const x = a + i * h;
-    sum += f(x) * (i % 2 ? 4 : 2);
-  }
-  return (h / 3) * sum;
-}
-
-function newtonRaphson(f, df, x0, tol = 1e-10, maxIter = 100) {
-  let x = x0;
-  const steps = [];
-  for (let i = 0; i < maxIter; i++) {
-    const fx = f(x), dfx = df(x);
-    steps.push({ i: i + 1, x, fx, dfx });
-    if (Math.abs(dfx) < 1e-14) break;
-    const x1 = x - fx / dfx;
-    if (Math.abs(x1 - x) < tol) { steps.push({ i: i + 2, x: x1, fx: f(x1) }); return { root: x1, steps }; }
-    x = x1;
-  }
-  return { root: x, steps };
-}
-
-function bisection(f, a, b, tol = 1e-10, maxIter = 80) {
-  const steps = [];
-  if (f(a) * f(b) > 0) throw new Error("На концах отрезка функция одного знака — бисекция неприменима");
-  for (let i = 0; i < maxIter; i++) {
-    const mid = (a + b) / 2;
-    const fm = f(mid);
-    steps.push({ i: i + 1, a, b, mid, fm });
-    if (Math.abs(fm) < tol || (b - a) / 2 < tol) return { root: mid, steps };
-    if (f(a) * fm < 0) b = mid; else a = mid;
-  }
-  return { root: (a + b) / 2, steps };
-}
-
-/* ---------- Linear algebra: Gauss ---------- */
-function gaussSolve(matrix) {
-  // matrix is n x (n+1) augmented
-  const A = matrix.map(row => row.slice());
-  const n = A.length;
-  const steps = [];
-  steps.push({ title: "Исходная расширенная матрица", matrix: cloneMatrix(A) });
-
-  for (let col = 0; col < n; col++) {
-    // Pivot
-    let maxRow = col;
-    for (let row = col + 1; row < n; row++) {
-      if (Math.abs(A[row][col]) > Math.abs(A[maxRow][col])) maxRow = row;
-    }
-    if (Math.abs(A[maxRow][col]) < 1e-12) throw new Error("Матрица вырождена или система несовместна");
-    [A[col], A[maxRow]] = [A[maxRow], A[col]];
-    if (maxRow !== col) steps.push({ title: `Перестановка строк ${col + 1} ↔ ${maxRow + 1}`, matrix: cloneMatrix(A) });
-
-    // Eliminate
-    for (let row = col + 1; row < n; row++) {
-      const factor = A[row][col] / A[col][col];
-      for (let j = col; j <= n; j++) A[row][j] -= factor * A[col][j];
-    }
-    steps.push({ title: `Исключение столбца ${col + 1}`, matrix: cloneMatrix(A) });
-  }
-
-  // Back substitution
-  const x = new Array(n);
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = A[i][n];
-    for (let j = i + 1; j < n; j++) sum -= A[i][j] * x[j];
-    x[i] = sum / A[i][i];
-  }
-  steps.push({ title: "Обратный ход", solution: x });
-  return { solution: x, steps };
-}
-
-function cloneMatrix(M) { return M.map(r => r.map(v => Math.abs(v) < 1e-12 ? 0 : Math.round(v * 1e8) / 1e8)); }
-function matrixToHTML(M) {
-  return "<pre>" + M.map(row => row.map(v => (Math.abs(v) < 1e-10 ? 0 : v).toFixed(4).padStart(10)).join(" ")).join("\n") + "</pre>";
-}
-
-/* ---------- Logic: Truth table ---------- */
-function collectVars(node, set = new Set()) {
-  if (!node) return set;
-  if (node.kind === "var") set.add(node.name);
-  if (node.kind === "bin") { collectVars(node.left, set); collectVars(node.right, set); }
-  if (node.kind === "unary" || node.kind === "func") collectVars(node.arg, set);
-  return set;
-}
-
-function truthTable(expr) {
-  const ast = parse(expr);
-  const vars = [...collectVars(ast)].sort();
-  if (vars.length === 0) throw new Error("Нет переменных");
-  if (vars.length > 6) throw new Error("Слишком много переменных (макс. 6)");
-  const n = 1 << vars.length;
-  const rows = [];
-  let allTrue = true, allFalse = true;
-  for (let mask = 0; mask < n; mask++) {
-    const env = {};
-    vars.forEach((v, i) => { env[v] = (mask >> (vars.length - 1 - i)) & 1; });
-    const val = evalAST(ast, env) ? 1 : 0;
-    if (val) allFalse = false; else allTrue = false;
-    rows.push({ env, val });
-  }
-  // SDNF
-  const sdnf = rows.filter(r => r.val).map(r => {
-    return "(" + vars.map(v => r.env[v] ? v : `¬${v}`).join(" ∧ ") + ")";
-  }).join(" ∨ ") || "0";
-  const type = allTrue ? "тавтология" : allFalse ? "противоречие" : "выполнимая";
-  return { vars, rows, type, sdnf, ast };
-}
-
-/* ================================================================
-   TASK DETECTION & SOLVERS
-   ================================================================ */
-function detectType(q) {
-  const s = q.toLowerCase().trim();
-  if (/таблиц|истинн|тавтолог|(->|<->|&|\|)/.test(s) && /[a-zа-я]/i.test(s)) return "logic";
-  if (/производн|диффер/.test(s)) return "diff";
-  if (/интеграл/.test(s)) return "integral";
-  if (/корень|newton|ньютон/.test(s)) return "root";
-  if (/график|постро.*граф/.test(s)) return "plot";
-  if (/гаусс|систем.*уравн|матриц/.test(s)) return "gauss";
-  if (/сочетан|c\s*\(|перестанов|p\s*\(|размещен|бернулл|байес/.test(s)) return "combo";
-  if (/поезд|работ|процент|скорост|расстоян|товар|смесь|сплав|бассейн/.test(s)) return "text";
-  if (/выбрать|решить.*проблем|стратег|как\s|оптимиз|бюджет|декомпозиц/.test(s)) return "strategy";
-  if (/=/.test(s) && /x/.test(s)) return "equation";
-  if (/sin|cos|tan|log|sqrt|\^|\*|\/|\+|-/.test(s)) return "calc";
-  return "strategy";
-}
-
-/* --- Equation solver --- */
-function solveEquation(q) {
-  const steps = [];
-  // Linear: ax + b = c  or  ax + b = cx + d
-  let m = q.match(/([-+]?\s*\d*\.?\d*)\s*\*?\s*x\s*([-+]\s*\d+\.?\d*)?\s*=\s*([-+]?\s*\d+\.?\d*)/i);
-  if (m) {
-    let a = parseFloat((m[1] || "1").replace(/\s/g, "").replace(/^\+$/, "1").replace(/^-$/, "-1") || "1");
-    if (m[1].trim() === "" || m[1].trim() === "+") a = 1;
-    if (m[1].trim() === "-") a = -1;
-    const b = m[2] ? parseFloat(m[2].replace(/\s/g, "")) : 0;
-    const c = parseFloat(m[3].replace(/\s/g, ""));
-    steps.push({ title: "Распознано линейное уравнение", content: `Приведено к виду: <code>${a}x + (${b}) = ${c}</code>` });
-    steps.push({ title: "Перенос свободного члена", content: `<code>${a}x = ${c} − (${b}) = ${c - b}</code>` });
-    if (Math.abs(a) < 1e-12) throw new Error("Коэффициент при x равен нулю");
-    const x = (c - b) / a;
-    steps.push({ title: "Деление на коэффициент", content: `<code>x = ${c - b} / ${a} = ${x}</code>` });
-    return { type: "equation", title: "Линейное уравнение", steps, result: `x = ${round(x)}` };
-  }
-
-  // Quadratic: ax^2 + bx + c = 0
-  m = q.match(/([-+]?\s*\d*\.?\d*)\s*\*?\s*x\s*\^\s*2\s*([-+]\s*\d*\.?\d*)\s*\*?\s*x\s*([-+]\s*\d+\.?\d*)\s*=\s*0/i);
-  if (!m) {
-    // try without * and spaces variations
-    const cleaned = q.replace(/\s/g, "").replace(/\*\*/g, "^");
-    m = cleaned.match(/([-+]?\d*\.?\d*)x\^2([-+]\d*\.?\d*)x([-+]\d+\.?\d*)=0/i);
-  }
-  if (m) {
-    let a = parseCoeff(m[1], 1);
-    let b = parseCoeff(m[2], 1);
-    let c = parseFloat(m[3]);
-    steps.push({ title: "Квадратное уравнение", content: `<code>${a}x² + ${b}x + ${c} = 0</code>` });
-    const D = b * b - 4 * a * c;
-    steps.push({ title: "Дискриминант", content: `<code>D = b² − 4ac = ${b}² − 4·${a}·${c} = ${D}</code>` });
-    if (D < 0) {
-      steps.push({ title: "Корней нет", content: "D < 0 → действительных корней нет" });
-      return { type: "equation", title: "Квадратное уравнение", steps, result: "Нет действительных корней" };
-    }
-    const sqrtD = Math.sqrt(D);
-    const x1 = (-b + sqrtD) / (2 * a);
-    const x2 = (-b - sqrtD) / (2 * a);
-    steps.push({ title: "Корни", content: `<code>x₁ = (−b + √D) / 2a = ${round(x1)}</code><br><code>x₂ = (−b − √D) / 2a = ${round(x2)}</code>` });
-    return { type: "equation", title: "Квадратное уравнение", steps, result: D === 0 ? `x = ${round(x1)}` : `x₁ = ${round(x1)},  x₂ = ${round(x2)}` };
-  }
-
-  // System 2x2: 2x+y=5; x-y=1
-  if (/;/.test(q) || /и\s/.test(q)) {
-    return solveSystem2(q, steps);
-  }
-
-  throw new Error("Не удалось распознать тип уравнения. Попробуйте формат: 2*x+5=13 или x^2-5*x+6=0");
-}
-
-function parseCoeff(s, def) {
-  if (s === undefined || s === null) return def;
-  s = String(s).replace(/\s/g, "");
-  if (s === "" || s === "+") return def;
-  if (s === "-") return -def;
-  return parseFloat(s);
-}
-
-function solveSystem2(q, steps) {
-  // Extract two equations
-  const parts = q.replace(/решить систему:?/i, "").split(/[;,\n]|и\s+/).map(s => s.trim()).filter(Boolean);
-  if (parts.length < 2) throw new Error("Нужно два уравнения через ;");
-  const parseEq = (eq) => {
-    // ax + by = c
-    const m = eq.replace(/\s/g, "").match(/([-+]?\d*\.?\d*)x([-+]\d*\.?\d*)y=([-+]?\d+\.?\d*)/i)
-      || eq.replace(/\s/g, "").match(/([-+]?\d*\.?\d*)\*?x([-+]\d*\.?\d*)\*?y=([-+]?\d+\.?\d*)/i);
-    if (!m) throw new Error("Не разобрал уравнение: " + eq);
-    return [parseCoeff(m[1], 1), parseCoeff(m[2], 1), parseFloat(m[3])];
-  };
-  const [a1, b1, c1] = parseEq(parts[0]);
-  const [a2, b2, c2] = parseEq(parts[1]);
-  steps.push({ title: "Система", content: `<pre>${a1}x + ${b1}y = ${c1}\n${a2}x + ${b2}y = ${c2}</pre>` });
-  const det = a1 * b2 - a2 * b1;
-  steps.push({ title: "Определитель", content: `<code>Δ = ${a1}·${b2} − ${a2}·${b1} = ${det}</code>` });
-  if (Math.abs(det) < 1e-12) throw new Error("Система вырождена (Δ = 0)");
-  const x = (c1 * b2 - c2 * b1) / det;
-  const y = (a1 * c2 - a2 * c1) / det;
-  steps.push({ title: "Метод Крамера", content: `<code>x = (${c1}·${b2} − ${c2}·${b1}) / Δ = ${round(x)}</code><br><code>y = (${a1}·${c2} − ${a2}·${c1}) / Δ = ${round(y)}</code>` });
-  return { type: "equation", title: "Система линейных уравнений", steps, result: `x = ${round(x)},  y = ${round(y)}` };
-}
-
-function round(v, n = 6) {
-  if (typeof v !== "number" || !isFinite(v)) return String(v);
-  const p = Math.pow(10, n);
-  return Math.round(v * p) / p;
-}
-
-/* --- Differentiation --- */
-function solveDiff(q) {
-  const expr = q.replace(/производн[аяоеы]*\s*(от\s*)?/i, "").replace(/диффер[а-я]*\s*/i, "").trim();
-  const steps = [];
-  steps.push({ title: "Исходная функция", content: `<code>f(x) = ${esc(expr)}</code>` });
-  const ast = parse(expr);
-  steps.push({ title: "Построение AST", content: `Дерево выражения построено. Применяем правила дифференцирования.` });
-
-  // Explain rules used (simplified walk)
-  const rules = [];
-  function walk(n) {
-    if (!n) return;
-    if (n.kind === "bin" && n.op === "*") rules.push("Правило произведения: (uv)' = u'v + uv'");
-    if (n.kind === "bin" && n.op === "/") rules.push("Правило частного: (u/v)' = (u'v − uv') / v²");
-    if (n.kind === "bin" && n.op === "^") rules.push("Правило степени: (uⁿ)' = n·uⁿ⁻¹·u'");
-    if (n.kind === "func") rules.push(`Производная ${n.name}: цепное правило`);
-    if (n.kind === "bin") { walk(n.left); walk(n.right); }
-    if (n.kind === "func" || n.kind === "unary") walk(n.arg);
-  }
-  walk(ast);
-  if (rules.length) steps.push({ title: "Применённые правила", content: [...new Set(rules)].map(r => `• ${r}`).join("<br>") });
-
-  const deriv = simplify(differentiate(ast, "x"));
-  steps.push({ title: "Результат дифференцирования", content: `<code>f'(x) = ${astToString(deriv)}</code>` });
-  return { type: "diff", title: "Символьное дифференцирование", steps, result: `f'(x) = ${astToString(deriv)}`, ast: deriv, original: ast };
-}
-
-/* --- Integral --- */
-function solveIntegral(q) {
-  const steps = [];
-  // "интеграл x^2 от 0 до 3"
-  let m = q.match(/интеграл\s+(.+?)\s+от\s+([-+]?\d+\.?\d*)\s+до\s+([-+]?\d+\.?\d*)/i);
-  let expr, a, b;
-  if (m) { expr = m[1].trim(); a = parseFloat(m[2]); b = parseFloat(m[3]); }
-  else {
-    expr = q.replace(/интеграл\s*/i, "").trim();
-    a = 0; b = 1;
-    steps.push({ title: "Пределы по умолчанию", content: "Пределы не указаны → интегрируем от 0 до 1" });
-  }
-  steps.push({ title: "Подынтегральная функция", content: `<code>f(x) = ${esc(expr)}</code>, отрезок [${a}; ${b}]` });
-  const ast = parse(expr);
-  const f = x => evalAST(ast, { x });
-  steps.push({ title: "Метод Симпсона", content: "Численное интегрирование методом парабол (Симпсона), n = 200 узлов." });
-  const result = simpson(f, a, b, 200);
-  steps.push({ title: "Вычисление", content: `<code>∫₀ᵃ f(x) dx ≈ ${round(result, 8)}</code>` });
-  return { type: "integral", title: "Численное интегрирование", steps, result: `∫ = ${round(result, 8)}`, expr, a, b, ast };
-}
-
-/* --- Root finding --- */
-function solveRoot(q) {
-  const steps = [];
-  let expr = q.replace(/корень\s*/i, "").replace(/\s*=\s*0/, "").trim();
-  steps.push({ title: "Уравнение", content: `<code>f(x) = ${esc(expr)} = 0</code>` });
-  const ast = parse(expr);
-  const f = x => evalAST(ast, { x });
-  const dAst = simplify(differentiate(ast, "x"));
-  const df = x => evalAST(dAst, { x });
-  steps.push({ title: "Производная", content: `<code>f'(x) = ${astToString(dAst)}</code>` });
-
-  // Try Newton from several starts
-  let best = null;
-  for (const x0 of [0, 1, -1, 2, -2, 0.5]) {
-    try {
-      const res = newtonRaphson(f, df, x0);
-      if (Math.abs(f(res.root)) < 1e-8) { best = res; break; }
-    } catch (_) {}
-  }
-  if (!best) {
-    // Bisection on [-10,10] search
-    for (let lo = -10; lo < 10; lo++) {
-      try {
-        if (f(lo) * f(lo + 1) <= 0) {
-          best = bisection(f, lo, lo + 1);
-          break;
-        }
-      } catch (_) {}
-    }
-  }
-  if (!best) throw new Error("Не удалось найти корень");
-  steps.push({ title: "Итерации", content: "<pre>" + best.steps.slice(0, 12).map(s =>
-    `шаг ${s.i}: x = ${round(s.x ?? s.mid, 8)}, f = ${round(s.fx ?? s.fm, 8)}`
-  ).join("\n") + (best.steps.length > 12 ? "\n…" : "") + "</pre>" });
-  steps.push({ title: "Проверка", content: `<code>f(${round(best.root, 8)}) ≈ ${round(f(best.root), 12)}</code>` });
-  return { type: "root", title: "Поиск корня", steps, result: `x ≈ ${round(best.root, 10)}` };
-}
-
-/* --- Gauss --- */
-function solveGauss(q) {
-  // "Гаусс: 2 1 1 5; 4 -6 0 -2; -2 7 2 9"
-  const raw = q.replace(/гаусс:?\s*/i, "").trim();
-  const rows = raw.split(/[;]\s*/).map(r => r.trim().split(/\s+/).map(Number));
-  if (rows.length < 2) throw new Error("Нужна расширенная матрица, строки через ;");
-  const n = rows.length;
-  rows.forEach(r => { if (r.length !== n + 1) throw new Error(`Строка должна содержать ${n + 1} чисел`); });
-  const { solution, steps: gSteps } = gaussSolve(rows);
-  const steps = gSteps.map(s => ({
-    title: s.title,
-    content: s.matrix ? matrixToHTML(s.matrix) : `<code>${s.solution.map((v, i) => `x${i + 1} = ${round(v)}`).join(", ")}</code>`
-  }));
-  return { type: "gauss", title: "Метод Гаусса", steps, result: solution.map((v, i) => `x${i + 1} = ${round(v)}`).join(", ") };
-}
-
-/* --- Combinatorics --- */
-function solveCombo(q) {
-  const steps = [];
-  let m;
-  if ((m = q.match(/c\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/i) || q.match(/сочетан[а-я]*\s+(\d+)\s+по\s+(\d+)/i))) {
-    const n = +m[1], k = +m[2];
-    steps.push({ title: "Сочетания", content: `<code>C(${n}, ${k}) = n! / (k! · (n−k)!)</code>` });
-    const r = C(n, k);
-    steps.push({ title: "Вычисление", content: `<code>C(${n},${k}) = ${r}</code>` });
-    return { type: "combo", title: "Сочетания", steps, result: `C(${n},${k}) = ${r}` };
-  }
-  if ((m = q.match(/p\s*\(\s*(\d+)\s*\)/i) || q.match(/перестанов[а-я]*\s+(\d+)/i))) {
-    const n = +m[1];
-    steps.push({ title: "Перестановки", content: `<code>P(${n}) = ${n}!</code>` });
-    return { type: "combo", title: "Перестановки", steps, result: `P(${n}) = ${P(n)}` };
-  }
-  if ((m = q.match(/бернулл[иа]?\s*n\s*=\s*(\d+)\s*p\s*=\s*([\d.]+)\s*k\s*=\s*(\d+)/i))) {
-    const n = +m[1], p = +m[2], k = +m[3];
-    steps.push({ title: "Формула Бернулли", content: `<code>Pₖ(n) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</code>` });
-    const ck = C(n, k);
-    const prob = ck * Math.pow(p, k) * Math.pow(1 - p, n - k);
-    steps.push({ title: "Подстановка", content: `<code>C(${n},${k}) = ${ck}</code><br><code>P = ${ck} · ${p}^${k} · ${(1 - p).toFixed(4)}^${n - k} = ${round(prob, 8)}</code>` });
-    return { type: "combo", title: "Схема Бернулли", steps, result: `P = ${round(prob, 8)}` };
-  }
-  throw new Error("Формат: C(10,3) · P(7) · Бернулли n=10 p=0.3 k=4");
-}
-
-/* --- Text problems --- */
-function solveText(q) {
-  const steps = [];
-  const s = q.toLowerCase();
-
-  // Meeting trains
-  if (/поезд|навстречу|встречу/.test(s)) {
-    const nums = q.match(/(\d+\.?\d*)/g)?.map(Number) || [];
-    if (nums.length >= 3) {
-      const [dist, v1, v2] = nums;
-      steps.push({ title: "Модель", content: "Два тела движутся навстречу. Время встречи = расстояние / сумма скоростей." });
-      steps.push({ title: "Данные", content: `S = ${dist} км, v₁ = ${v1} км/ч, v₂ = ${v2} км/ч` });
-      const t = dist / (v1 + v2);
-      steps.push({ title: "Расчёт", content: `<code>t = ${dist} / (${v1} + ${v2}) = ${round(t, 4)} ч</code>` });
-      const hours = Math.floor(t);
-      const mins = Math.round((t - hours) * 60);
-      return { type: "text", title: "Задача на движение", steps, result: `Встретятся через ${round(t, 4)} ч (${hours} ч ${mins} мин)` };
-    }
-  }
-
-  // Work together
-  if (/работ|делает|сделают вместе/.test(s)) {
-    const nums = q.match(/(\d+\.?\d*)/g)?.map(Number) || [];
-    if (nums.length >= 2) {
-      const [t1, t2] = nums;
-      steps.push({ title: "Модель", content: "Производительности: 1/t₁ и 1/t₂. Совместное время = 1 / (1/t₁ + 1/t₂)" });
-      const t = 1 / (1 / t1 + 1 / t2);
-      steps.push({ title: "Расчёт", content: `<code>t = 1 / (1/${t1} + 1/${t2}) = ${round(t, 4)}</code>` });
-      return { type: "text", title: "Совместная работа", steps, result: `Вместе за ${round(t, 4)} дней` };
-    }
-  }
-
-  // Percents
-  if (/процент|подорож|подешев|скидк/.test(s)) {
-    const nums = q.match(/(\d+\.?\d*)/g)?.map(Number) || [];
-    if (nums.length >= 2) {
-      const [price, pct] = nums;
-      const up = /подорож|вырос|увелич/.test(s);
-      const newPrice = up ? price * (1 + pct / 100) : price * (1 - pct / 100);
-      steps.push({ title: "Формула", content: up ? `Новая цена = цена · (1 + p/100)` : `Новая цена = цена · (1 − p/100)` });
-      steps.push({ title: "Расчёт", content: `<code>${price} · (1 ${up ? "+" : "−"} ${pct}/100) = ${round(newPrice, 2)}</code>` });
-      return { type: "text", title: "Проценты", steps, result: `Новая цена = ${round(newPrice, 2)}` };
-    }
-  }
-
-  throw new Error("Не удалось извлечь числа из текстовой задачи. Укажите числа явно.");
-}
-
-/* --- Strategy / Decomposition --- */
-function solveStrategy(q) {
-  const steps = [];
-  steps.push({ title: "Цель", content: esc(q) });
-
-  // Simple heuristic decomposition
-  const lower = q.toLowerCase();
-  const criteria = [];
-  if (/бюджет|цен|стоим|руб|тыс/.test(lower)) criteria.push({ name: "Стоимость / бюджет", weight: 0.3 });
-  if (/экран|дисплей|монитор/.test(lower)) criteria.push({ name: "Качество экрана", weight: 0.25 });
-  if (/батаре|автоном/.test(lower)) criteria.push({ name: "Время работы от батареи", weight: 0.2 });
-  if (/производи|процессор|память|ssd|скорост/.test(lower)) criteria.push({ name: "Производительность", weight: 0.15 });
-  if (/вес|портатив|лёгк/.test(lower)) criteria.push({ name: "Портативность", weight: 0.1 });
-  if (!criteria.length) {
-    criteria.push({ name: "Эффективность", weight: 0.4 });
-    criteria.push({ name: "Стоимость", weight: 0.3 });
-    criteria.push({ name: "Риски", weight: 0.2 });
-    criteria.push({ name: "Сроки", weight: 0.1 });
-  }
-
-  steps.push({
-    title: "Декомпозиция на критерии",
-    content: criteria.map(c => `• <b>${c.name}</b> (вес ${c.weight})`).join("<br>")
-  });
-
-  const subtasks = [
-    "Уточнить жёсткие ограничения (бюджет, сроки, обязательные требования)",
-    "Собрать 3–5 альтернатив, удовлетворяющих ограничениям",
-    "Оценить каждую альтернативу по критериям (шкала 1–10)",
-    "Вычислить взвешенную сумму и выбрать оптимум",
-    "Провести проверку устойчивости (что если вес критерия изменится ±20%)"
-  ];
-  steps.push({
-    title: "Дерево подзадач",
-    content: subtasks.map((t, i) => `<div class="tree-node${i === 0 ? " root" : ""}"><div class="tree-label">${i + 1}. ${t}</div></div>`).join("")
-  });
-
-  steps.push({
-    title: "Матрица решений (шаблон)",
-    content: `<pre>Альтернатива │ ${criteria.map(c => c.name.slice(0, 12).padEnd(12)).join("│ ")}│ Итого
-${"─".repeat(20)}┼${criteria.map(() => "─".repeat(13)).join("┼")}┼──────
-Вариант A     │ ${criteria.map(() => "    ?      ").join("│ ")}│  ?
-Вариант B     │ ${criteria.map(() => "    ?      ").join("│ ")}│  ?
-Вариант C     │ ${criteria.map(() => "    ?      ").join("│ ")}│  ?</pre>
-Заполните оценки 1–10, итого = Σ (оценка × вес)`
-  });
-
-  return {
-    type: "strategy",
-    title: "Декомпозиция задачи",
-    steps,
-    result: "Оптимальная стратегия: заполнить матрицу критериев и выбрать альтернативу с максимальным взвешенным баллом"
-  };
-}
-
-/* --- Plot --- */
-function solvePlot(q) {
-  const expr = q.replace(/график\s*/i, "").replace(/построить\s*/i, "").trim();
-  const steps = [];
-  steps.push({ title: "Функция", content: `<code>f(x) = ${esc(expr)}</code>` });
-  const ast = parse(expr);
-  const dAst = simplify(differentiate(ast, "x"));
-  steps.push({ title: "Производная", content: `<code>f'(x) = ${astToString(dAst)}</code>` });
-
-  // Find extrema numerically
-  const f = x => { try { return evalAST(ast, { x }); } catch { return NaN; } };
-  const df = x => { try { return evalAST(dAst, { x }); } catch { return NaN; } };
-  const extrema = [];
-  for (let x = -5; x <= 5; x += 0.05) {
-    const d1 = df(x), d2 = df(x + 0.05);
-    if (isFinite(d1) && isFinite(d2) && d1 * d2 < 0) {
-      const root = bisection(df, x, x + 0.05).root;
-      const y = f(root);
-      const type = df(root - 0.01) > 0 ? "минимум" : "максимум";
-      extrema.push({ x: round(root, 5), y: round(y, 5), type });
-    }
-  }
-  // unique
-  const uniq = [];
-  for (const e of extrema) {
-    if (!uniq.some(u => Math.abs(u.x - e.x) < 0.05)) uniq.push(e);
-  }
-  if (uniq.length) {
-    steps.push({
-      title: "Экстремумы",
-      content: uniq.map(e => `${e.type}: <code>(${e.x}, ${e.y})</code>`).join("<br>")
     });
-  } else {
-    steps.push({ title: "Экстремумы", content: "На отрезке [−5; 5] экстремумов не найдено" });
-  }
-
-  return { type: "plot", title: "График функции", steps, result: `f(x) = ${expr}`, expr, ast, dAst, extrema: uniq };
-}
-
-/* --- Logic --- */
-function solveLogic(q) {
-  let expr = q.replace(/таблиц[аы]?\s*(истинност[иь])?\s*/i, "").trim();
-  // normalize words
-  expr = expr.replace(/\bAND\b/gi, "&").replace(/\bOR\b/gi, "|").replace(/\bNOT\b/gi, "!");
-  const steps = [];
-  steps.push({ title: "Формула", content: `<code>${esc(expr)}</code>` });
-  const { vars, rows, type, sdnf } = truthTable(expr);
-  steps.push({
-    title: "Таблица истинности",
-    content: buildTruthTableHTML(vars, rows)
-  });
-  steps.push({ title: "Тип формулы", content: `Формула является <b>${type}</b>` });
-  steps.push({ title: "СДНФ", content: `<code>${sdnf}</code>` });
-  return { type: "logic", title: "Логический анализ", steps, result: type };
-}
-
-function buildTruthTableHTML(vars, rows) {
-  let h = "<table class='tt'><tr>" + vars.map(v => `<th>${v}</th>`).join("") + "<th>F</th></tr>";
-  for (const r of rows) {
-    h += "<tr>" + vars.map(v => `<td class="${r.env[v] ? "t" : "f"}">${r.env[v]}</td>`).join("") +
-      `<td class="${r.val ? "t" : "f"}">${r.val}</td></tr>`;
-  }
-  return h + "</table>";
-}
-
-/* ================================================================
-   RENDER & PLOT
-   ================================================================ */
-const typeLabels = {
-  equation: ["Алгебра", "badge-alg"],
-  diff: ["Матанализ", "badge-calc"],
-  integral: ["Матанализ", "badge-calc"],
-  root: ["Матанализ", "badge-calc"],
-  plot: ["График", "badge-calc"],
-  gauss: ["Алгебра", "badge-alg"],
-  logic: ["Логика", "badge-logic"],
-  combo: ["Комбинаторика", "badge-comb"],
-  text: ["Текстовая", "badge-text"],
-  strategy: ["Стратегия", "badge-strat"],
-  calc: ["Вычисление", "badge-alg"]
-};
-
-function renderSolution(sol) {
-  const [label, badge] = typeLabels[sol.type] || ["Решение", "badge-alg"];
-  let html = `<div class="card">
-    <div class="card-head"><span class="badge ${badge}">${label}</span><h2>${esc(sol.title)}</h2></div>
-    <div class="card-body">`;
-  sol.steps.forEach((s, i) => {
-    html += `<div class="step">
-      <div class="step-title"><span class="step-num">${i + 1}</span>${esc(s.title)}</div>
-      <div class="step-content">${s.content}</div>
-    </div>`;
-  });
-  if (sol.result) html += `<div class="result-box">${esc(sol.result)}</div>`;
-  html += `<button class="copy-btn" onclick="navigator.clipboard.writeText(document.querySelector('.result-box')?.innerText||'')">Копировать ответ</button>`;
-  html += `</div></div>`;
-
-  if (sol.type === "plot" || sol.type === "diff" || sol.type === "integral") {
-    html += `<div class="card"><div class="card-head"><h2>Визуализация</h2></div><div class="card-body">
-      <div class="plot-wrap"><canvas id="plot"></canvas><div class="plot-info" id="plotInfo"></div></div>
-    </div></div>`;
-  }
-  workspace.innerHTML = html;
-
-  if (sol.type === "plot" || sol.type === "diff" || sol.type === "integral") {
-    requestAnimationFrame(() => drawPlot(sol));
-  }
-}
-
-function drawPlot(sol) {
-  const canvas = $("plot");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width * dpr;
-  canvas.height = 320 * dpr;
-  canvas.style.width = rect.width + "px";
-  canvas.style.height = "320px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const W = rect.width, H = 320;
-
-  let xMin = -5, xMax = 5, yMin = -5, yMax = 5;
-  const ast = sol.ast || sol.original;
-  const dAst = sol.dAst;
-  const f = x => { try { return evalAST(ast, { x }); } catch { return NaN; } };
-  // auto y range
-  const ys = [];
-  for (let i = 0; i <= 200; i++) {
-    const y = f(xMin + (xMax - xMin) * i / 200);
-    if (isFinite(y) && Math.abs(y) < 100) ys.push(y);
-  }
-  if (ys.length) {
-    yMin = Math.min(...ys) - 1;
-    yMax = Math.max(...ys) + 1;
-  }
-
-  const toX = x => (x - xMin) / (xMax - xMin) * W;
-  const toY = y => H - (y - yMin) / (yMax - yMin) * H;
-
-  function render() {
-    ctx.fillStyle = "#0d0f16";
-    ctx.fillRect(0, 0, W, H);
-    // grid
-    ctx.strokeStyle = "#1e2230";
-    ctx.lineWidth = 1;
-    for (let x = Math.ceil(xMin); x <= xMax; x++) {
-      ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+    const text = res.data.text.replace(/\n+/g, " ").replace(/[—–]/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").trim();
+    if (text) {
+      ocrText.textContent = "Текст успешно распознан!";
+      ocrFill.style.width = "100%";
+      queryEl.value = text;
+      updateType();
+      solve();
+    } else {
+      ocrText.textContent = "Текст не найден. Попробуйте более чёткое фото.";
     }
-    for (let y = Math.ceil(yMin); y <= yMax; y++) {
-      ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
-    }
-    // axes
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke();
+  } catch (e) {
+    ocrText.textContent = "Ошибка фото: " + e.message;
+  }
+}
 
-    // function
-    ctx.strokeStyle = "#6366f1";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
+photoInput.onchange = e => readImage(e.target.files[0]);
+window.addEventListener("paste", e => {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+  if (item) readImage(item.getAsFile());
+});
+inputZone.ondragover = e => { e.preventDefault(); inputZone.classList.add("dragover"); };
+inputZone.ondragleave = () => inputZone.classList.remove("dragover");
+inputZone.ondrop = e => { e.preventDefault(); inputZone.classList.remove("dragover"); readImage(e.dataTransfer.files[0]); };
+
+/* Решатель и отрисовка графика */
+function detect(q) {
+  const s = q.toLowerCase();
+  if (s.includes("таблица") || /->|<->|&|\|/.test(s)) return ["Логика", "badge-logic"];
+  if (s.includes("производн") || s.includes("интеграл") || s.includes("график") || s.includes("корень")) return ["Матанализ", "badge-calc"];
+  if (s.includes("сочетания") || s.includes("перестановки") || s.includes("бернулли") || /c\(\d|p\(\d/.test(s)) return ["Комбинаторика", "badge-comb"];
+  if (s.includes("гаусс") || s.includes("система") || s.includes("=")) return ["Алгебра", "badge-alg"];
+  if (/[а-яё]{4,}/i.test(s) && /\d/.test(s)) return ["Текстовая задача", "badge-text"];
+  return ["Стратегия", "badge-strat"];
+}
+
+function updateType() {
+  const q = queryEl.value.trim();
+  $("detectedType").textContent = q ? detect(q)[0] : "—";
+}
+queryEl.oninput = updateType;
+
+function drawPlot(fn, roots = []) {
+  const wrap = document.createElement("div");
+  wrap.className = "plot-wrap";
+  wrap.innerHTML = `<canvas id="plot"></canvas><div class="plot-info" id="pInfo">f(x)</div>`;
+  setTimeout(() => {
+    const cv = wrap.querySelector("canvas"), ctx = cv.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    ctx.scale(dpr, dpr);
+    const w = cv.clientWidth, h = cv.clientHeight, sc = 36;
+    ctx.strokeStyle = "#1e2230"; ctx.lineWidth = 1;
+    for (let x = w / 2 % sc; x < w; x += sc) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = h / 2 % sc; y < h; y += sc) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.strokeStyle = "#475569"; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+    ctx.strokeStyle = "#6366f1"; ctx.lineWidth = 2.2; ctx.beginPath();
     let started = false;
-    for (let i = 0; i <= 500; i++) {
-      const x = xMin + (xMax - xMin) * i / 500;
-      const y = f(x);
-      if (!isFinite(y) || Math.abs(y) > 1e4) { started = false; continue; }
-      if (!started) { ctx.moveTo(toX(x), toY(y)); started = true; }
-      else ctx.lineTo(toX(x), toY(y));
+    for (let px = 0; px <= w; px += 2) {
+      const x = (px - w / 2) / sc;
+      const y = fn(x);
+      if (!isFinite(y) || Math.abs(y) > 50) { started = false; continue; }
+      const py = h / 2 - y * sc;
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
     }
     ctx.stroke();
-
-    // derivative
-    if (dAst) {
-      const df = x => { try { return evalAST(dAst, { x }); } catch { return NaN; } };
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      started = false;
-      for (let i = 0; i <= 400; i++) {
-        const x = xMin + (xMax - xMin) * i / 400;
-        const y = df(x);
-        if (!isFinite(y) || Math.abs(y) > 1e4) { started = false; continue; }
-        if (!started) { ctx.moveTo(toX(x), toY(y)); started = true; }
-        else ctx.lineTo(toX(x), toY(y));
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // integral area
-    if (sol.type === "integral" && sol.a != null) {
-      ctx.fillStyle = "rgba(99,102,241,0.2)";
-      ctx.beginPath();
-      ctx.moveTo(toX(sol.a), toY(0));
-      for (let i = 0; i <= 100; i++) {
-        const x = sol.a + (sol.b - sol.a) * i / 100;
-        ctx.lineTo(toX(x), toY(f(x)));
-      }
-      ctx.lineTo(toX(sol.b), toY(0));
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // extrema
-    if (sol.extrema) {
-      for (const e of sol.extrema) {
-        ctx.beginPath();
-        ctx.arc(toX(e.x), toY(e.y), 5, 0, Math.PI * 2);
-        ctx.fillStyle = e.type === "максимум" ? "#f59e0b" : "#38bdf8";
-        ctx.fill();
-      }
-    }
-  }
-  render();
-
-  // pan / zoom
-  let dragging = false, lastX = 0, lastY = 0;
-  canvas.onmousedown = e => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
-  window.onmouseup = () => { dragging = false; };
-  canvas.onmousemove = e => {
-    const info = $("plotInfo");
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const wx = xMin + (mx / W) * (xMax - xMin);
-    const wy = yMax - (my / H) * (yMax - yMin);
-    if (info) info.textContent = `x=${wx.toFixed(3)}  y=${wy.toFixed(3)}  f=${(f(wx) || 0).toFixed?.(3) ?? "—"}`;
-    if (!dragging) return;
-    const dx = (e.clientX - lastX) / W * (xMax - xMin);
-    const dy = (e.clientY - lastY) / H * (yMax - yMin);
-    xMin -= dx; xMax -= dx; yMin += dy; yMax += dy;
-    lastX = e.clientX; lastY = e.clientY;
-    render();
-  };
-  canvas.onwheel = e => {
-    e.preventDefault();
-    const factor = e.deltaY > 0 ? 1.15 : 0.87;
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const wx = xMin + (mx / W) * (xMax - xMin);
-    const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
-    const rx = (xMax - xMin) / 2 * factor;
-    const ry = (yMax - yMin) / 2 * factor;
-    xMin = cx - rx; xMax = cx + rx; yMin = cy - ry; yMax = cy + ry;
-    render();
-  };
+    ctx.fillStyle = "#10b981";
+    roots.forEach(rx => { ctx.beginPath(); ctx.arc(w / 2 + rx * sc, h / 2, 4.5, 0, Math.PI * 2); ctx.fill(); });
+  }, 30);
+  return wrap;
 }
 
-/* ================================================================
-   MAIN SOLVE
-   ================================================================ */
-function solve(q) {
-  q = q.trim();
+function solve() {
+  const q = queryEl.value.trim();
   if (!q) return;
-  const type = detectType(q);
-  $("detectedType").textContent = ({
-    equation: "Уравнение", diff: "Производная", integral: "Интеграл", root: "Корень",
-    plot: "График", gauss: "Метод Гаусса", logic: "Логика", combo: "Комбинаторика",
-    text: "Текстовая задача", strategy: "Стратегия", calc: "Выражение"
-  })[type] || type;
+  const [cat, badge] = detect(q);
+  const steps = [];
+  let answer = "", extraEl = null;
 
   try {
-    let sol;
-    switch (type) {
-      case "equation": sol = solveEquation(q); break;
-      case "diff": sol = solveDiff(q); break;
-      case "integral": sol = solveIntegral(q); break;
-      case "root": sol = solveRoot(q); break;
-      case "plot": sol = solvePlot(q); break;
-      case "gauss": sol = solveGauss(q); break;
-      case "logic": sol = solveLogic(q); break;
-      case "combo": sol = solveCombo(q); break;
-      case "text": sol = solveText(q); break;
-      case "strategy": sol = solveStrategy(q); break;
-      default: {
-        // try eval expression
-        const ast = parse(q);
-        const val = evalAST(ast, {});
-        sol = {
-          type: "calc", title: "Вычисление выражения",
-          steps: [
-            { title: "Выражение", content: `<code>${esc(q)}</code>` },
-            { title: "AST → значение", content: `<code>${astToString(ast)} = ${val}</code>` }
-          ],
-          result: String(round(val, 10))
-        };
-      }
-    }
-    renderSolution(sol);
-    saveHistory(q, sol);
-  } catch (err) {
-    workspace.innerHTML = `<div class="card"><div class="card-body"><div class="err-box">⚠ ${esc(err.message)}</div>
-      <p style="margin-top:12px;color:var(--muted)">Попробуйте другой формат или выберите пример из библиотеки слева.</p></div></div>`;
-  }
-}
-
-/* ---------- History (localStorage) ---------- */
-function saveHistory(q, sol) {
-  let hist = [];
-  try { hist = JSON.parse(localStorage.getItem("omni_hist") || "[]"); } catch (_) {}
-  hist.unshift({ q, title: sol.title, type: sol.type, t: Date.now() });
-  hist = hist.slice(0, 40);
-  localStorage.setItem("omni_hist", JSON.stringify(hist));
-  renderHistory();
-}
-
-function renderHistory() {
-  let hist = [];
-  try { hist = JSON.parse(localStorage.getItem("omni_hist") || "[]"); } catch (_) {}
-  $("histList").innerHTML = hist.map(h =>
-    `<div class="hist-item" data-q="${esc(h.q)}"><div class="q">${esc(h.q)}</div><div class="t">${esc(h.title)}</div></div>`
-  ).join("") || `<div style="color:var(--dim);font-size:13px">Пока пусто</div>`;
-  $("histList").querySelectorAll(".hist-item").forEach(el => {
-    el.onclick = () => { queryEl.value = el.dataset.q; solve(el.dataset.q); };
-  });
-}
-
-/* ---------- UI bindings ---------- */
-$("solveBtn").onclick = () => solve(queryEl.value);
-queryEl.addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); solve(queryEl.value); }
-});
-document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "k") { e.preventDefault(); queryEl.focus(); }
-});
-
-document.querySelectorAll(".ex-btn").forEach(btn => {
-  btn.onclick = () => { queryEl.value = btn.dataset.q; solve(btn.dataset.q); };
-});
-document.querySelectorAll(".sym").forEach(btn => {
-  btn.onclick = () => {
-    const s = btn.dataset.s;
-    const start = queryEl.selectionStart, end = queryEl.selectionEnd;
-    queryEl.value = queryEl.value.slice(0, start) + s + queryEl.value.slice(end);
-    queryEl.focus();
-    const pos = start + s.length - (s.endsWith("()") ? 1 : 0);
-    queryEl.setSelectionRange(pos, pos);
-  };
-});
-
-queryEl.addEventListener("input", () => {
-  $("detectedType").textContent = ({
-    equation: "Уравнение", diff: "Производная", integral: "Интеграл", root: "Корень",
-    plot: "График", gauss: "Метод Гаусса", logic: "Логика", combo: "Комбинаторика",
-    text: "Текстовая задача", strategy: "Стратегия", calc: "Выражение"
-  })[detectType(queryEl.value)] || "—";
-});
-
-$("btnSidebar").onclick = () => $("sidebar").classList.toggle("open");
-$("btnHist").onclick = () => $("history").classList.toggle("open");
-
-renderHistory();
-})();
-</script>
-</body>
-</html>
+    const low = q.toLowerCase();
