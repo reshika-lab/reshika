@@ -4,8 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
 <title>Решика — Универсальный решатель задач</title>
-<meta name="description" content="Решика — онлайн-решатель задач по алгебре, матанализу, логике, комбинаторике и по фото с пошаговым объяснением."/>
-<script src="https://jsdelivr.net"></script>
+<meta name="description" content="Решика — быстрый онлайн-решатель задач по алгебре, матанализу, логике, комбинаторике и по фото."/>
 <style>
 :root{
   --bg:#090a0f;--panel:#11131a;--panel2:#161922;--border:#1e2230;
@@ -98,13 +97,11 @@ table.tt td.t{color:var(--emerald)}table.tt td.f{color:var(--rose)}
 .hist-item:hover{background:var(--panel2);border-color:var(--border)}
 .hist-item .q{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist-item .t{font-size:11px;color:var(--dim);margin-top:2px}
-.copy-btn{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px;margin-top:10px}
 .tree-node{margin:6px 0 6px 14px;padding:8px 12px;border-left:2px solid var(--indigo);background:var(--panel2);border-radius:0 8px 8px 0}
 .tree-node.root{margin-left:0;border-left-color:var(--emerald)}
 .drawer-bg{display:none;position:fixed;inset:56px 0 0;background:rgba(0,0,0,.65);z-index:45}
 .drawer-bg.open{display:block}
 
-/* Мобильная адаптация */
 @media(max-width:960px){
   .app{grid-template-columns:1fr;grid-template-rows:56px 1fr}
   .sidebar,.history{display:none;position:fixed;top:56px;bottom:0;width:min(310px,86vw);z-index:50;box-shadow:0 10px 40px rgba(0,0,0,.8)}
@@ -302,21 +299,41 @@ function diff(n, v = "x") {
   return { k: "num", v: 0 };
 }
 
-/* Распознавание фото (OCR) */
+/* Распознавание фото (OCR) — ленивая загрузка при клике */
 const photoBtn = $("photoBtn"), photoInput = $("photoInput"), photoBox = $("photoBox");
 const photoPreview = $("photoPreview"), ocrText = $("ocrText"), ocrFill = $("ocrFill"), inputZone = $("inputZone");
 
 photoBtn.onclick = () => photoInput.click();
 $("photoClose").onclick = () => { photoBox.classList.remove("active"); photoInput.value = ""; };
 
+function loadOCR() {
+  if (typeof Tesseract !== "undefined") return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const urls = [
+      "https://unpkg.com",
+      "https://jsdelivr.net"
+    ];
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= urls.length) return reject(new Error("Не удалось загрузить модуль OCR. Проверьте интернет."));
+      const s = document.createElement("script");
+      s.src = urls[idx++];
+      s.onload = resolve;
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
+
 async function readImage(file) {
   if (!file || !file.type.startsWith("image/")) return;
   photoPreview.src = URL.createObjectURL(file);
   photoBox.classList.add("active");
-  ocrText.textContent = "Инициализация OCR (рус/англ)...";
+  ocrText.textContent = "Загружаю модуль распознавания фото (1 раз)...";
   ocrFill.style.width = "15%";
   try {
-    if (typeof Tesseract === "undefined") throw new Error("Библиотека OCR ещё загружается");
+    await loadOCR();
     const res = await Tesseract.recognize(file, "rus+eng", {
       logger: m => {
         if (m.status === "recognizing text") {
@@ -337,7 +354,7 @@ async function readImage(file) {
       ocrText.textContent = "Текст не найден. Попробуйте более чёткое фото.";
     }
   } catch (e) {
-    ocrText.textContent = "Ошибка фото: " + e.message;
+    ocrText.textContent = e.message;
   }
 }
 
@@ -370,7 +387,7 @@ queryEl.oninput = updateType;
 function drawPlot(fn, roots = []) {
   const wrap = document.createElement("div");
   wrap.className = "plot-wrap";
-  wrap.innerHTML = `<canvas id="plot"></canvas><div class="plot-info" id="pInfo">f(x)</div>`;
+  wrap.innerHTML = `<canvas id="plot"></canvas><div class="plot-info">f(x)</div>`;
   setTimeout(() => {
     const cv = wrap.querySelector("canvas"), ctx = cv.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
@@ -386,23 +403,3 @@ function drawPlot(fn, roots = []) {
     for (let px = 0; px <= w; px += 2) {
       const x = (px - w / 2) / sc;
       const y = fn(x);
-      if (!isFinite(y) || Math.abs(y) > 50) { started = false; continue; }
-      const py = h / 2 - y * sc;
-      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-    ctx.fillStyle = "#10b981";
-    roots.forEach(rx => { ctx.beginPath(); ctx.arc(w / 2 + rx * sc, h / 2, 4.5, 0, Math.PI * 2); ctx.fill(); });
-  }, 30);
-  return wrap;
-}
-
-function solve() {
-  const q = queryEl.value.trim();
-  if (!q) return;
-  const [cat, badge] = detect(q);
-  const steps = [];
-  let answer = "", extraEl = null;
-
-  try {
-    const low = q.toLowerCase();
